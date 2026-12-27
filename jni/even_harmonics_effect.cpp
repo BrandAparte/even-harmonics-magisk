@@ -18,7 +18,7 @@ static const effect_descriptor_t gDescriptor = {
     EFFECT_TYPE_EVEN_HARMONICS,
     EFFECT_UUID_EVEN_HARMONICS,
     EFFECT_CONTROL_API_VERSION,
-    EFFECT_FLAG_TYPE_INSERT | EFFECT_FLAG_INSERT_LAST,
+    EFFECT_FLAG_TYPE_INSERT,
     0,
     1,
     "EvenHarmonics 2nd-Order",
@@ -96,7 +96,7 @@ static int32_t EvenHarmonics_process(effect_handle_t self, audio_buffer_t *inBuf
             for (uint32_t ch = 0; ch < channels; ++ch) {
                 size_t idx = f * channels + ch;
                 float y = process_sample(ctx, inBuffer->f32[idx], ch & 1);
-                outBuffer->f32[idx] = accumulate ? (outBuffer->f32[idx] + y) : y;
+                outBuffer->f32[idx] = (accumulate && inBuffer->raw != outBuffer->raw) ? (outBuffer->f32[idx] + y) : y;
             }
         }
     }
