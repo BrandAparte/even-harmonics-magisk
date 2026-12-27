@@ -181,8 +181,8 @@ extern "C" int32_t EvenHarmonics_Create(const effect_uuid_t *uuid, int32_t sessi
 
     ctx->itfe = &gInterface;
     ctx->enabled = true;
-    ctx->drive = 0.20f;
-    ctx->trim = 0.847f;
+    ctx->drive = 0.32f;
+    ctx->trim = 0.758f;
     ctx->dc_r = 0.9993f;
     ctx->config.inputCfg.samplingRate = 48000;
     ctx->config.inputCfg.channels = AUDIO_CHANNEL_OUT_STEREO;
