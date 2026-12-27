@@ -1,7 +1,10 @@
 #include <cstdlib>
 #include <cstring>
 #include <cmath>
+#include <android/log.h>
 #include <hardware/audio_effect.h>
+
+#define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "EvenHarmonics", __VA_ARGS__)
 
 static const effect_uuid_t EFFECT_TYPE_EVEN_HARMONICS = {
     0xe4a7c810, 0x9b32, 0x11ef, 0x8a1c, {0x02, 0x42, 0xac, 0x12, 0x00, 0x01}
@@ -53,9 +56,10 @@ static int32_t EvenHarmonics_process(effect_handle_t self, audio_buffer_t *inBuf
     const size_t frames = inBuffer->frameCount;
     const uint32_t channels = (ctx->config.inputCfg.channels == AUDIO_CHANNEL_OUT_MONO) ? 1 : 2;
     const bool accumulate = (ctx->config.outputCfg.accessMode == EFFECT_BUFFER_ACCESS_ACCUMULATE);
+    const bool is_float = (ctx->config.inputCfg.format == AUDIO_FORMAT_PCM_FLOAT);
 
     if (!ctx->enabled) {
-        if (ctx->config.inputCfg.format == AUDIO_FORMAT_PCM_16_BIT) {
+        if (!is_float) {
             if (!accumulate && inBuffer->s16 != outBuffer->s16) {
                 memcpy(outBuffer->s16, inBuffer->s16, frames * channels * sizeof(int16_t));
             } else if (accumulate) {
@@ -76,7 +80,7 @@ static int32_t EvenHarmonics_process(effect_handle_t self, audio_buffer_t *inBuf
         return 0;
     }
 
-    if (ctx->config.inputCfg.format == AUDIO_FORMAT_PCM_16_BIT) {
+    if (!is_float) {
         for (size_t f = 0; f < frames; ++f) {
             for (uint32_t ch = 0; ch < channels; ++ch) {
                 size_t idx = f * channels + ch;
@@ -105,24 +109,22 @@ static int32_t EvenHarmonics_command(effect_handle_t self, uint32_t cmdCode, uin
 
     switch (cmdCode) {
         case EFFECT_CMD_INIT:
-            if (!replySize || *replySize < sizeof(int) || !pReplyData) return -EINVAL;
-            *(int *)pReplyData = 0;
+            if (replySize && *replySize >= sizeof(int) && pReplyData) *(int *)pReplyData = 0;
             return 0;
 
         case EFFECT_CMD_SET_CONFIG: {
-            if (!pCmdData || cmdSize < sizeof(effect_config_t) || !replySize || *replySize < sizeof(int) || !pReplyData) {
-                return -EINVAL;
+            if (pCmdData && cmdSize >= sizeof(effect_config_t)) {
+                effect_config_t *cfg = (effect_config_t *)pCmdData;
+                ctx->config = *cfg;
+                if (ctx->config.outputCfg.format == 0) {
+                    ctx->config.outputCfg.format = ctx->config.inputCfg.format;
+                }
+                float sr = (cfg->inputCfg.samplingRate > 0) ? (float)cfg->inputCfg.samplingRate : 48000.0f;
+                ctx->dc_r = 1.0f - (2.0f * 3.14159265f * 5.0f / sr);
+                LOGI("SET_CONFIG sr=%u inFmt=%u outFmt=%u ch=%u",
+                     cfg->inputCfg.samplingRate, cfg->inputCfg.format, cfg->outputCfg.format, cfg->inputCfg.channels);
             }
-            effect_config_t *cfg = (effect_config_t *)pCmdData;
-            if (cfg->inputCfg.format != cfg->outputCfg.format ||
-                (cfg->inputCfg.format != AUDIO_FORMAT_PCM_16_BIT && cfg->inputCfg.format != AUDIO_FORMAT_PCM_FLOAT)) {
-                *(int *)pReplyData = -EINVAL;
-                return 0;
-            }
-            ctx->config = *cfg;
-            float sr = (cfg->inputCfg.samplingRate > 0) ? (float)cfg->inputCfg.samplingRate : 48000.0f;
-            ctx->dc_r = 1.0f - (2.0f * 3.14159265f * 5.0f / sr);
-            *(int *)pReplyData = 0;
+            if (replySize && *replySize >= sizeof(int) && pReplyData) *(int *)pReplyData = 0;
             return 0;
         }
 
@@ -137,31 +139,20 @@ static int32_t EvenHarmonics_command(effect_handle_t self, uint32_t cmdCode, uin
             return 0;
 
         case EFFECT_CMD_ENABLE:
-            if (!replySize || *replySize < sizeof(int) || !pReplyData) return -EINVAL;
             ctx->enabled = true;
-            *(int *)pReplyData = 0;
-            return 0;
-
-        case EFFECT_CMD_DISABLE:
-            if (!replySize || *replySize < sizeof(int) || !pReplyData) return -EINVAL;
-            ctx->enabled = false;
-            *(int *)pReplyData = 0;
-            return 0;
-
-        case EFFECT_CMD_OFFLOAD:
-        case EFFECT_CMD_SET_PARAM:
-        case EFFECT_CMD_SET_PARAM_DEFERRED:
-        case EFFECT_CMD_SET_PARAM_COMMIT:
-        case EFFECT_CMD_SET_DEVICE:
-        case EFFECT_CMD_SET_INPUT_DEVICE:
-        case EFFECT_CMD_SET_VOLUME:
-        case EFFECT_CMD_SET_AUDIO_MODE:
-        case EFFECT_CMD_SET_AUDIO_SOURCE:
-        case EFFECT_CMD_SET_CONFIG_REVERSE:
-        default:
+            LOGI("Effect ENABLED (drive=%.2f)", ctx->drive);
             if (replySize && *replySize >= sizeof(int) && pReplyData) *(int *)pReplyData = 0;
             return 0;
 
+        case EFFECT_CMD_DISABLE:
+            ctx->enabled = false;
+            LOGI("Effect DISABLED");
+            if (replySize && *replySize >= sizeof(int) && pReplyData) *(int *)pReplyData = 0;
+            return 0;
+
+        default:
+            if (replySize && *replySize >= sizeof(int) && pReplyData) *(int *)pReplyData = 0;
+            return 0;
     }
 }
 
@@ -199,6 +190,7 @@ extern "C" int32_t EvenHarmonics_Create(const effect_uuid_t *uuid, int32_t sessi
     ctx->config.outputCfg = ctx->config.inputCfg;
 
     *pHandle = (effect_handle_t)ctx;
+    LOGI("Created EvenHarmonics instance");
     return 0;
 }
 
