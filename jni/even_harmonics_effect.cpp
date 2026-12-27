@@ -87,7 +87,6 @@ static int32_t EvenHarmonics_process(effect_handle_t self, audio_buffer_t *inBuf
                 float x = (float)inBuffer->s16[idx] / 32768.0f;
                 float y = process_sample(ctx, x, ch & 1);
                 int32_t out_i16 = (int32_t)lrintf(y * 32767.0f);
-                if (accumulate) out_i16 += (int32_t)outBuffer->s16[idx];
                 outBuffer->s16[idx] = (out_i16 > 32767) ? 32767 : ((out_i16 < -32768) ? -32768 : (int16_t)out_i16);
             }
         }
@@ -96,7 +95,7 @@ static int32_t EvenHarmonics_process(effect_handle_t self, audio_buffer_t *inBuf
             for (uint32_t ch = 0; ch < channels; ++ch) {
                 size_t idx = f * channels + ch;
                 float y = process_sample(ctx, inBuffer->f32[idx], ch & 1);
-                outBuffer->f32[idx] = (accumulate && inBuffer->raw != outBuffer->raw) ? (outBuffer->f32[idx] + y) : y;
+                outBuffer->f32[idx] = y;
             }
         }
     }
