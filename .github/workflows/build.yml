@@ -137,7 +137,7 @@ jobs:
               int32_t (*get_descriptor)(const effect_uuid_t *uuid, effect_descriptor_t *pDescriptor);
           } audio_effect_library_t;
           EOF
-          sed -i 's|LOCAL_CPPFLAGS :=|LOCAL_CPPFLAGS := -I$(LOCAL_PATH)/include|' jni/Android.mk
+          sed -i 's|LOCAL_CPPFLAGS :=|LOCAL_CPPFLAGS := -I$(LOCAL_PATH)/include -DAUDIO_EFFECT_LIBRARY_INFO_SYM=AELI|' jni/Android.mk
 
       - name: Compile libevenharmonics.so with Pre-installed NDK
         run: |
