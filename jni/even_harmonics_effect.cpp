@@ -148,18 +148,20 @@ static int32_t EvenHarmonics_command(effect_handle_t self, uint32_t cmdCode, uin
             *(int *)pReplyData = 0;
             return 0;
 
+        case EFFECT_CMD_OFFLOAD:
         case EFFECT_CMD_SET_PARAM:
         case EFFECT_CMD_SET_PARAM_DEFERRED:
         case EFFECT_CMD_SET_PARAM_COMMIT:
         case EFFECT_CMD_SET_DEVICE:
+        case EFFECT_CMD_SET_INPUT_DEVICE:
         case EFFECT_CMD_SET_VOLUME:
         case EFFECT_CMD_SET_AUDIO_MODE:
         case EFFECT_CMD_SET_AUDIO_SOURCE:
+        case EFFECT_CMD_SET_CONFIG_REVERSE:
+        default:
             if (replySize && *replySize >= sizeof(int) && pReplyData) *(int *)pReplyData = 0;
             return 0;
 
-        default:
-            return -EINVAL;
     }
 }
 
