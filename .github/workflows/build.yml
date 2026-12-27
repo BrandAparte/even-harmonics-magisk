@@ -31,7 +31,7 @@ jobs:
           #include <system/audio.h>
 
           #define EFFECT_MAKE_API_VERSION(M, m) (((M) << 16) | ((m) & 0xFFFF))
-          #define EFFECT_CONTROL_API_VERSION EFFECT_MAKE_API_VERSION(3, 0)
+          #define EFFECT_CONTROL_API_VERSION EFFECT_MAKE_API_VERSION(2, 0)
           #define EFFECT_LIBRARY_API_VERSION EFFECT_MAKE_API_VERSION(3, 0)
           #define EFFECT_LIBRARY_INFO_SYM AELI
           #define EFFECT_LIBRARY_INFO_SYM_AS_STR "AELI"
