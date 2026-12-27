@@ -1,0 +1,6 @@
+id=even_harmonics_2nd
+name=EvenHarmonics 2nd-Order DSP (VolumeListener Off)
+version=v1.0
+versionCode=1
+author=CustomDSP
+description=System-wide 20% 2nd-order even-harmonic warmth engine with DC blocker, offload bypass, and volume_listener removal.
