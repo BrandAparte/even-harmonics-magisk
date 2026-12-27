@@ -12,11 +12,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Android NDK
-        uses: nttld/setup-ndk@v1
-        with:
-          ndk-version: r26d
-
       - name: Fetch minimal AOSP hardware/audio_effect.h header
         run: |
           mkdir -p jni/include/hardware jni/include/system
@@ -143,9 +138,11 @@ jobs:
           EOF
           sed -i 's|LOCAL_CPPFLAGS :=|LOCAL_CPPFLAGS := -I$(LOCAL_PATH)/include|' jni/Android.mk
 
-      - name: Compile libevenharmonics.so with NDK
+      - name: Compile libevenharmonics.so with Pre-installed NDK
         run: |
-          ${{ steps.setup-ndk.outputs.ndk-path }}/ndk-build \
+          NDK_BIN=$(find /usr/local/lib/android/sdk/ndk -maxdepth 2 -name "ndk-build" | sort -V | tail -n 1)
+          echo "Using ndk-build at: $NDK_BIN"
+          "$NDK_BIN" \
             NDK_PROJECT_PATH=. \
             APP_BUILD_SCRIPT=jni/Android.mk \
             NDK_APPLICATION_MK=jni/Application.mk
