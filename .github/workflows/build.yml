@@ -36,6 +36,7 @@ jobs:
           #define EFFECT_LIBRARY_INFO_SYM AELI
           #define EFFECT_LIBRARY_INFO_SYM_AS_STR "AELI"
           #define EFFECT_LIBRARY_TAG ((('A') << 24) | (('E') << 16) | (('L') << 8) | ('T'))
+          #define AUDIO_EFFECT_LIBRARY_TAG ((('A') << 24) | (('E') << 16) | (('L') << 8) | ('T'))
 
           #define EFFECT_FLAG_TYPE_INSERT 0x00000000
           #define EFFECT_FLAG_INSERT_LAST 0x00000040
