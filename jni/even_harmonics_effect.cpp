@@ -54,7 +54,7 @@ static int32_t EvenHarmonics_process(effect_handle_t self, audio_buffer_t *inBuf
     }
 
     const size_t frames = inBuffer->frameCount;
-    const uint32_t channels = (ctx->config.inputCfg.channels == AUDIO_CHANNEL_OUT_MONO) ? 1 : 2;
+    const uint32_t channels = 2;
     const bool accumulate = (ctx->config.outputCfg.accessMode == EFFECT_BUFFER_ACCESS_ACCUMULATE);
     const bool is_float = true;
 
